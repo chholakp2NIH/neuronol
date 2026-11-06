@@ -107,6 +107,24 @@ class DBManager:
         )
         self.conn.commit()
 
+    # Delete row from table
+    def delete_row_from_table(
+        self,
+        table_name,
+        id_col_names: tuple[str],
+        id_col_names_values: list[tuple],
+    ):
+        """
+        Delete row(s) of data from table.
+        """
+        cur = self.conn.cursor()
+        where_clause = " AND ".join([f"{col} = ?" for col in id_col_names])
+        script = f"""
+        DELETE FROM {table_name} WHERE {where_clause}
+        """
+        cur.executemany(script, id_col_names_values)
+        self.conn.commit()
+
     # Convert table to df
     def import_table_as_df(self, table_name: str):
         """

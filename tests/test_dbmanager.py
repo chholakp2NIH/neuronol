@@ -187,3 +187,50 @@ def test_update_row_in_table(tmp_path):
     scores = db_manager.read_col_values_from_table("participants", "score")
     assert sub_ids == ["sub-03", "sub-04"]
     assert scores == [30, 40]
+
+
+def test_delete_row_from_table(tmp_path):
+    db_init_script = """
+        CREATE TABLE sessions (
+            sub_id INT NOT NULL,
+            ses_id TEXT NOT NULL,
+            PRIMARY KEY (sub_id, ses_id)
+        );
+    """
+    # Prepare db
+    db_manager = DBManager(
+        tmp_path / "db_sessions.db",
+        initialize_db=True,
+        db_init_script=db_init_script,
+    )
+    db_manager.add_row_to_table(
+        "sessions",
+        ("sub_id", "ses_id"),
+        [(1, "sv1"), (1, "sv2"), (2, "sv1"), (2, "sv2"), (3, "sv1"), (3, "sv2")],
+    )
+    # Delete rows identified by single column
+    db_manager.delete_row_from_table(
+        "sessions",
+        ("sub_id",),
+        [(1,)],
+    )
+    remaining_sub_ids = db_manager.read_col_values_from_table("sessions", "sub_id")
+    remaining_ses_ids = db_manager.read_col_values_from_table("sessions", "ses_id")
+    assert list(zip(remaining_sub_ids, remaining_ses_ids)) == [
+        (2, "sv1"),
+        (2, "sv2"),
+        (3, "sv1"),
+        (3, "sv2"),
+    ]
+    # Delete rows identified by multiple columns
+    db_manager.delete_row_from_table(
+        "sessions",
+        ("sub_id", "ses_id"),
+        [(2, "sv1"), (3, "sv1")],
+    )
+    remaining_sub_ids = db_manager.read_col_values_from_table("sessions", "sub_id")
+    remaining_ses_ids = db_manager.read_col_values_from_table("sessions", "ses_id")
+    assert list(zip(remaining_sub_ids, remaining_ses_ids)) == [
+        (2, "sv2"),
+        (3, "sv2"),
+    ]
