@@ -192,6 +192,32 @@ def check_recording_exists_in_db(
     return recording_exists, participant_exists
 
 
+def check_multiple_ses_of_same_sub_exists_in_db(
+    recording_data_dir: Path,
+    db_manager: DBManager,
+):
+    """
+    Query db to check whether multiple recording sessions of same subject exists in db.
+    """
+    # Get subj and ses ids from recording data dir
+    sub_id_str, ses_id = get_sub_and_ses_from_bids_rec_dir(recording_data_dir)
+    sub_id = int(sub_id_str)
+
+    # Query db
+    existing_recs, existing_participants_sub_ids = get_existing_recs_and_subjs_in_db(
+        db_manager
+    )
+
+    # Check whether sub and ses already exists
+    # print([(u, v) for (u, v) in existing_recs if u == sub_id])
+    if len([(u, v) for (u, v) in existing_recs if u == sub_id]) > 1:
+        multiple_sessions_exist = True
+    else:
+        multiple_sessions_exist = False
+
+    return multiple_sessions_exist
+
+
 def get_existing_recs_and_subjs_in_db(db_manager: DBManager):
     """
     Query db to find existing IDs in recordings and participants
