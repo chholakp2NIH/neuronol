@@ -6,7 +6,6 @@ from neuronol.io.dbmanager import DBManager
 
 # Given
 recording_data_dir = Path.home() / "data/bids/eegacamp" / "sub-002/ses-studyvisit2/eeg/"
-# fpath_db = Path.home() / "data/bids/imotions-sample" / "derivatives/imaging.db"
 fpath_db = Path.home() / "data/bids/eegacamp" / "derivatives/imaging.db"
 
 # Prepare db
