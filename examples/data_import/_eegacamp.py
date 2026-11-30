@@ -341,3 +341,45 @@ def add_recording_to_db(
     #       Unexpected condition
     else:
         raise ValueError("Unexpected if/else condition seen")
+
+
+def delete_recording_from_db(recording_data_dir: Path, db_manager: DBManager):
+    """
+    Remove entries corresponding to given recording data dir if exist in db.
+    """
+    # Get sub and ses ids from recording data dir
+    sub_id_str, ses_id = get_sub_and_ses_from_bids_rec_dir(recording_data_dir)
+    sub_id = int(sub_id_str)
+
+    # Ensure entries exist in db (to delete) and not delete entries for another rec
+    recording_exists, _ = check_recording_exists_in_db(recording_data_dir, db_manager)
+    multiple_recordings_exist = check_multiple_ses_of_same_sub_exists_in_db(
+        recording_data_dir, db_manager
+    )
+    if recording_exists:
+        remove_rec = True
+        if multiple_recordings_exist:
+            remove_participant = False
+        else:
+            remove_participant = True
+    else:
+        remove_rec = False
+        remove_participant = False
+
+    if remove_participant:
+        print(f"\nRemoving participant-{sub_id} from participants table in db...")
+        db_manager.delete_row_from_table("participants", ("sub_id",), [(sub_id,)])
+    else:
+        print(f"\nKeeping participant-{sub_id} in participants table in db...")
+    if remove_rec:
+        print(
+            f"\nRemoving recording sub-{sub_id}, ses-{ses_id} from sessions and recordings tables in db..."
+        )
+        db_manager.delete_row_from_table(
+            "recordings", ("sub_id", "ses_id"), [(sub_id, ses_id)]
+        )
+        db_manager.delete_row_from_table(
+            "sessions", ("sub_id", "ses_id"), [(sub_id, ses_id)]
+        )
+    else:
+        print(f"\nRecording sub-{sub_id}, ses-{ses_id} does not exist in db...")
