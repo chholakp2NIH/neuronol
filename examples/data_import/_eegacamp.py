@@ -166,15 +166,8 @@ def check_recording_exists_in_db(
     sub_id = int(sub_id_str)
 
     # Query db
-    existing_recs_sub_ids = db_manager.read_col_values_from_table(
-        "recordings", "sub_id"
-    )
-    existing_recs_ses_ids = db_manager.read_col_values_from_table(
-        "recordings", "ses_id"
-    )
-    existing_recs = list(zip(existing_recs_sub_ids, existing_recs_ses_ids))
-    existing_participants_sub_ids = db_manager.read_col_values_from_table(
-        "participants", "sub_id"
+    existing_recs, existing_participants_sub_ids = get_existing_recs_and_subjs_in_db(
+        db_manager
     )
 
     # Check whether sub and ses already exists
