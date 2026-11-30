@@ -100,7 +100,9 @@ def import_unimported_eegacamp_data(
         recording_data_dir, db_manager
     )
     if recording_exists and not update_db:
-        print("\n(!!) Recording already exists in db. Exiting...")
+        print(
+            f"\n(!!) Recording ({recording_data_dir}) already exists in db. Exiting..."
+        )
         return
     elif recording_exists and update_db:
         print(f"\nUpdating recording data for {recording_data_dir} in db...")
