@@ -192,6 +192,25 @@ def check_recording_exists_in_db(
     return recording_exists, participant_exists
 
 
+def get_existing_recs_and_subjs_in_db(db_manager: DBManager):
+    """
+    Query db to find existing IDs in recordings and participants
+    tables.
+    """
+    # Query db
+    existing_recs_sub_ids = db_manager.read_col_values_from_table(
+        "recordings", "sub_id"
+    )
+    existing_recs_ses_ids = db_manager.read_col_values_from_table(
+        "recordings", "ses_id"
+    )
+    existing_recs = list(zip(existing_recs_sub_ids, existing_recs_ses_ids))
+    existing_participants = db_manager.read_col_values_from_table(
+        "participants", "sub_id"
+    )
+    return existing_recs, existing_participants
+
+
 def add_recording_to_db(
     recording_data_dir: Path,
     db_manager: DBManager,
