@@ -60,7 +60,7 @@ while True:
     recording_data_dirs_to_import = []
     for dirpath, dirnames, fnames in sorted(dst_dir.walk()):
         if WATCHER_DATA_COPY_COMPLETED in fnames:
-            print(dirpath)
+            # print(dirpath)
             recording_data_dirs_to_import.append(dirpath)
 
     # Import recordings in queue that are absent in db
